@@ -1,0 +1,3 @@
+name = "ws-proxyworker"
+main = "cf-worker.js"
+compatibility_date = "2025-01-01"
