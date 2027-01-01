@@ -41,8 +41,6 @@ export default {
     server.accept();
     let subrequestCount = 0;
 
-    ctx.waitUntil(sbsTerminalLog(env, 'WS-PROXY client connected', 'info'));
-
     server.addEventListener('message', async (event) => {
       let payload;
       try {
@@ -102,13 +100,15 @@ export default {
           }
         }
 
-        ctx.waitUntil(
-          sbsTerminalLog(
-            env,
-            `WS-PROXY ${init.method} ${url} -> ${upstream.status}`,
-            upstream.ok ? 'success' : 'warn'
-          )
-        );
+        if (!upstream.ok) {
+          ctx.waitUntil(
+            sbsTerminalLog(
+              env,
+              `WS-PROXY ${init.method} ${url} -> ${upstream.status}`,
+              'warn'
+            )
+          );
+        }
 
         server.send(JSON.stringify({
           id,
@@ -132,7 +132,7 @@ export default {
     });
 
     server.addEventListener('close', () => {
-      ctx.waitUntil(sbsTerminalLog(env, 'WS-PROXY client disconnected', 'info'));
+      // No terminal log on normal disconnect
     });
 
     return new Response(null, { status: 101, webSocket: client });
